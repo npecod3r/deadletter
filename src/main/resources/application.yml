@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/deadletter}
+    username: ${SPRING_DATASOURCE_USERNAME:deadletter}
+    password: ${SPRING_DATASOURCE_PASSWORD:deadletter}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+deadletter:
+  worker:
+    interval-ms: ${DEADLETTER_WORKER_INTERVAL_MS:1000}

@@ -5,8 +5,8 @@
 ## First milestone
 
 - Register a delivery using a destination URL and idempotency key.
-- Poll pending deliveries and POST their JSON payload to the destination.
-- Retry up to five times with 1, 2, 4, 8 second delays.
+- Claim due rows with `FOR UPDATE SKIP LOCKED` and a short worker lease, then POST their JSON payload to the destination.
+- Retry up to five times with exponential delays and jitter.
 - Inspect each attempt and manually replay a dead delivery.
 - Persist messages and attempt history in PostgreSQL; reject duplicate destination/key pairs.
 
@@ -35,7 +35,7 @@ flowchart LR
     Worker --> History[Append-only attempt history]
 ```
 
-The first slice uses a PostgreSQL-backed worker so the reliability mechanics are easy to run locally. A production queue adapter can replace polling after the row-claiming strategy is upgraded to safe multi-worker claiming. HMAC signatures, destination allowlists/SSRF protection, lease-based concurrency, payload encryption, and Testcontainers coverage are planned before calling this production-ready.
+The first slice uses a PostgreSQL-backed worker so the reliability mechanics are easy to run locally. Row claims use PostgreSQL locking, leases, and skip-locked selection to prevent routine duplicate work across worker instances. Delivery is at-least-once: a process can lose its lease after sending and before persisting success, so receivers should honor the forwarded idempotency key. HMAC signatures, destination allowlists/SSRF protection, payload encryption, and a real HTTP receiver delivery test are planned before calling this production-ready.
 
 ## Status values
 
@@ -43,4 +43,4 @@ The first slice uses a PostgreSQL-backed worker so the reliability mechanics are
 
 ## Stack
 
-Java 21 · Spring Boot 3.5 · Spring Data JPA · PostgreSQL 17 · Flyway · Docker Compose · GitHub Actions
+Java 21 · Spring Boot 3.5 · Spring Data JPA · PostgreSQL 17 · Flyway · Docker Compose · Testcontainers · GitHub Actions

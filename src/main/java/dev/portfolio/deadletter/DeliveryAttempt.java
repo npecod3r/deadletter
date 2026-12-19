@@ -5,7 +5,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "delivery_attempts", indexes = @Index(name = "idx_attempt_delivery", columnList = "delivery_id,attempt_number"))
+@Table(name = "delivery_attempts", indexes = @Index(name = "idx_attempt_delivery", columnList = "delivery_id,attempt_number"),
+        uniqueConstraints = @UniqueConstraint(name = "uq_attempt_number", columnNames = {"delivery_id", "attempt_number"}))
 class DeliveryAttempt {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) Long id;
     @Column(name = "delivery_id", nullable = false) UUID deliveryId;

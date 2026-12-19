@@ -8,6 +8,8 @@ create table deliveries (
     created_at timestamptz not null,
     next_attempt_at timestamptz not null,
     delivered_at timestamptz,
+    lock_owner varchar(160),
+    locked_until timestamptz,
     constraint uq_delivery_idempotency unique (destination, idempotency_key),
     constraint ck_delivery_status check (status in ('PENDING', 'DELIVERED', 'DEAD'))
 );

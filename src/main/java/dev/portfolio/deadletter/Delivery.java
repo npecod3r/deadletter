@@ -5,7 +5,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "deliveries", indexes = @Index(name = "idx_delivery_due", columnList = "status,next_attempt_at"))
+@Table(name = "deliveries", indexes = @Index(name = "idx_delivery_due", columnList = "status,next_attempt_at"),
+        uniqueConstraints = @UniqueConstraint(name = "uq_delivery_idempotency", columnNames = {"destination", "idempotency_key"}))
 class Delivery {
     enum Status { PENDING, DELIVERED, DEAD }
 
@@ -18,6 +19,8 @@ class Delivery {
     @Column(nullable = false) Instant createdAt;
     @Column(nullable = false) Instant nextAttemptAt;
     Instant deliveredAt;
+    @Column(length = 160) String lockOwner;
+    Instant lockedUntil;
 
     protected Delivery() {}
 
